@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Java8/API23-safe controller boundary tests; no Android or JNI needed.
+"""Java8/API23-safe controller, transport and release policy tests; no Android/JNI.
 
 All class files, process temporary files and receipts stay on the verified
 external volume. Does not download tools or change any system defaults.
@@ -35,31 +35,42 @@ def main():
         classes.mkdir()
         env = dict(os.environ, TMPDIR=str(work), TMP=str(work), TEMP=str(work))
         sources = sorted((ROOT / 'tests/hongguo/java').rglob('*.java'))
-        sources.append(ROOT / 'src/hongguo/java/rocks/aston/hongguotv/MarsSmoothMotionController.java')
-        subprocess.run([javac, '--release', '8', '-Xlint:-options', '-d', str(classes)]
-                       + [str(p) for p in sources], env=env, check=True)
-        controller = classes / 'rocks/aston/hongguotv/MarsSmoothMotionController.class'
-        if struct.unpack('>H', controller.read_bytes()[6:8])[0] != 52:
-            raise AssertionError('Controller must target Java8 bytecode')
-        result = subprocess.run([java, '-Djava.io.tmpdir=' + str(work), '-cp', str(classes),
-                                 'rocks.aston.hongguotv.MarsSmoothMotionControllerTest'],
-                                env=env, check=False, text=True, capture_output=True)
-        if result.returncode:
-            failure = result.stdout + result.stderr
+        names = ('MarsSmoothMotionController', 'MarsPlaybackTransport', 'MarsOfficialUpdatePolicy')
+        sources.extend(ROOT / ('src/hongguo/java/rocks/aston/hongguotv/' + name + '.java')
+                       for name in names)
+        compilation = subprocess.run([javac, '--release', '8', '-Xlint:-options', '-d', str(classes)]
+                                    + [str(p) for p in sources], env=env, check=False,
+                                    text=True, capture_output=True)
+        if compilation.returncode:
+            failure = compilation.stdout + compilation.stderr
             (OUTPUT / 'latest-failed-test-result.txt').write_text(failure)
             raise SystemExit(failure)
-        for line in result.stdout.splitlines():
-            if line.startswith('JSON:'):
-                payload = json.loads(line[5:])
-                assert payload['state'] == 'off' and payload['configured'] is False
-                assert payload['video_sync'] == '"\\\n\t\x01\ud800'
-                assert payload['display_sync_active'] is None
-                assert payload['override_display_fps'] == 0.0
-            else:
-                print(line)
-        if result.stderr:
-            raise AssertionError(result.stderr)
-        receipt = 'Java --release 8; class major 52; JSON escaping parsed by Python\n' + result.stdout
+        outputs = []
+        for name in names:
+            bytecode = classes / ('rocks/aston/hongguotv/' + name + '.class')
+            if struct.unpack('>H', bytecode.read_bytes()[6:8])[0] != 52:
+                raise AssertionError(name + ' must target Java8 bytecode')
+            result = subprocess.run([java, '-Djava.io.tmpdir=' + str(work), '-cp', str(classes),
+                                     'rocks.aston.hongguotv.' + name + 'Test'],
+                                    env=env, check=False, text=True, capture_output=True)
+            if result.returncode:
+                failure = result.stdout + result.stderr
+                (OUTPUT / 'latest-failed-test-result.txt').write_text(failure)
+                raise SystemExit(failure)
+            for line in result.stdout.splitlines():
+                if line.startswith('JSON:'):
+                    payload = json.loads(line[5:])
+                    assert payload['state'] == 'off' and payload['configured'] is False
+                    assert payload['video_sync'] == '"\\\n\t\x01\ud800'
+                    assert payload['display_sync_active'] is None
+                    assert payload['override_display_fps'] == 0.0
+                else:
+                    print(line)
+            if result.stderr:
+                raise AssertionError(result.stderr)
+            outputs.append(result.stdout)
+        receipt = ('Java --release 8; all production classes major 52; '
+                   'JSON escaping parsed by Python\n' + ''.join(outputs))
         (OUTPUT / 'latest-test-result.txt').write_text(receipt)
         print('Receipt:', OUTPUT / 'latest-test-result.txt')
 

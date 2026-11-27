@@ -1,53 +1,58 @@
 # 红果短剧·开发版
 
-此功能独立于已搁置的 CarPlay 适配。开发版与原官方红果使用不同包名，原版的账号、记录与设置保留。开发版不是发布者的正式安装包。
+独立于已搁置的 CarPlay。开发包 rocks.aston.hongguotv.mpv.mars 与官方 rocks.aston.hongguotv.mpv 并存；不卸载原版，不清除账号、收藏、记录或设置。
 
-## 基线与功能
+## 基线与源码
 
-- 官方 MPV 基线：0.2.184 / versionCode134，最低 Android6/API23。
-- 官方源码：`aston314/hongguo-tv`，tag `v0.2.184`，提交 `cf20ca6f32c88108ada1e1588e53ec704b0604b1`。
-- 官方 APK SHA256：`b0a66c626617c7d214e762ff2f1f097a83df39ea83358f1e273764a5b8b4b5ec`。
-- 开发版包名：`rocks.aston.hongguotv.mpv.mars`，名称“红果短剧·开发版”，仅打包本机所需 ARMv7。
-- 实验功能是 MPV 的帧混合平滑，不是 AI/MEMC 运动补偿，也不把屏幕刷新率或配置值冒充实际视频帧率。
-- 默认关闭。开启时记录原有 `video-sync`、`interpolation`、`tscale` 与 `override-display-fps`；关闭时恢复原值。显示同步使用 Android 实际报告的刷新率，不硬编码60，也不把显示率冒充视频帧率。偏好已保存与播放器恢复完成分别呈现；恢复失败不会显示为成功。
-- 清晰度、倍速、音量、音频补偿和解码选择不由该开关修改。原 MPV 原生库与播放封装原样保留。
+- 官方 MPV 0.2.184 / code134，Android6/API23、ARMv7。
+- [官方源码 v0.2.184](https://github.com/aston314/hongguo-tv/tree/v0.2.184)：cf20ca6f32c88108ada1e1588e53ec704b0604b1。
+- 官方 APK SHA256：b0a66c626617c7d214e762ff2f1f097a83df39ea83358f1e273764a5b8b4b5ec。
+- 开发候选0.2.184-mars-dev2，Go UI源提交79ec3340b9c19dd32d78a68cc30b609fce67e11d。版本和自有UI摘要记录在 dependencies.hongguo.json。
+- 开发证书 SHA256：1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953。与作者签名不同，不冒充正式发行包。
 
-设置页末尾的“开发版实验”区域提供开关。它沿用原应用的设置导航分组，使用遥控器左右键选择操作、确定键切换。播放器无法确认实际生效时会保留未知状态。
+## 播放与实验边界
 
-## 源码与构建
+MiTV4-ANSM0 的自动解码、非软件恢复、实验关闭会话使用配套 MediaCodec 原生 Surface 与 NDK 调用。保持原片源、编码尺寸、画质和实际倍速，不降低它们来验收。
 
-本仓库提供自有 Java 控制器、UI 模块、编译与最小 Smali 接线工具。第三方完整源码从[发布者仓库](https://github.com/aston314/hongguo-tv/tree/v0.2.184)取得；官方 APK 从[对应发布页](https://github.com/aston314/hongguo-tv-releases/releases/tag/v0.2.184)取得。二进制 APK、反编译目录、设备日志和账号资料不上传到公开仓库。
+只调整子 SurfaceView 的 contain 尺寸；使用原比例修正后的逻辑宽高，不改外层 bounds，不调用 setFixedSize，不猜未知尺寸。GPU 路径恢复 MATCH_PARENT。
 
-1. 在项目 `local/` 下建立独立源码克隆，切至上述官方提交。保留官方 `update-mpv.json`，先验证安装包大小、SHA256、签名、API 与 ARMv7。
-2. `tools/prepare_hongguo_source.py` 把自有 UI 接入独立克隆并建立本地提交。不得直接修改正在使用的第三方工作目录。
-3. `tools/build_hongguo_preview_core.py` 使用该提交构建 API23 ARMv7 PIE。自定义版本必须与发布者版本前缀一致；CoreVersion 同时标记本地源提交。
-4. 用 Apktool 解码官方 APK 到外盘下名为 `preview-apk` 的独立目录。`tools/hongguo_preview_package.py --base-manifest ...` 验证官方来源并准备独立包名、名称与源码身份，恢复全部原始 assets。
-5. `tools/hongguo_dev_diagnostics.py` 仅为开发版启用经授权本机 ADB 可访问的 WebView 调试，并保持独立 URI 的生成与解析一致。工具不更改电视全局调试或网络设置。
-6. `tools/patch_hongguo_smoothing.py` 添加默认关闭的偏好接口与主线程所有权保护。`tools/compile_hongguo_smoothing.py` 把自有 Java 控制器转成 API23 DEX，编译用 MPVLib 替身不得进入安装包。
-7. 用 Apktool 构建、单独开发签名并检查实际 APK 的包名、名称、最低 API、ABI、CoreVersion、原生播放库与 assets。原版和开发版签名不同，不能相互覆盖。
-8. 先在暂存 APK 上运行 `tests/hongguo/device/SmoothGuardProbe.java` 的 API23 独立守护检查，再以 `install -r` 更新同包名开发版，验证实际安装字节。
+原生初始化、早期媒体错误或输出超时可最多一次通过原 stop fence 同源转回 GPU，保留位置、暂停、倍速、用户模式及软件恢复状态。不改质量、URL或音频参数；仍失败则显示错误，不循环重试。
 
-工具链、下载缓存、DEX、解码与构建产物使用已挂载外盘。源码、Git 与不可重建记录留在项目；缺盘明确失败，不回退内置盘。构建前重新核对发布者稳定版本，有新版时先迁移再验证。
+**帧混合实验默认关闭，本机性能验收未通过，建议关闭。** 它不是AI/MEMC运动补帧。开启切回GPU，在原画质和2倍速下用户报告明显卡顿；保留实验选择但不宣称补帧已完成。切换通过同源handoff，关闭恢复四项原MPV参数及原生输出。设置状态用只读通知更新，不增加播放期轮询。
 
-Core构建和独立包准备入口均调用 `tools/hongguo_freshness.py`，现场核对官方稳定清单的版本、版本码、大小、摘要及平台要求；来源不可达或基线变化时停止，不用旧缓存宣称最新。工具链的官方稳定发布核对仍需在构建和发布前完成。
+## 原版发布检测与后续升级
 
-## 验证边界
+开发版保留作者 MPV 正式发布清单的启动每日检查、手动检查、网络回退、信任校验和不打扰播放的提示仲裁。官方身份与真实开发身份分别验证；按锁定版本和SHA比较，更高版本及同版本安装包替换均可通知。更高Android要求也保留为发布信息并说明兼容性待评估。失败或只有缓存时不宣称最新。
 
-`python3 tests/run_hongguo_smooth_java.py` 验证控制器默认、读回、恢复及失败重试；`node --test tests/hongguo/smooth-motion-ui.test.cjs` 验证开关、异步状态、旧回调和重建。它们不替代电视实播。
+**只提示版本和作者说明，不下载安装或覆盖开发版。用户收到提示后再安排AI升级。** 每次维护须：
 
-实机对照需固定剧集、清晰度、倍速与会话，比较掉帧增量及音画差值，检查暂停、切集和关闭恢复。不会保存截图或录像。实验结束后保持开关关闭，是否日常启用由用户决定。
+1. 现场核验官方稳定tag、源码、APK、API/ABI、签名和摘要。
+2. 三方比较旧官方、当前适配、新官方；检查作者已包含的修复，只保留仍需要的适配。
+3. 保留账号数据和恢复包，按同源、原画质和原倍速验收播放、比例、遥控、暂停、切集、后台、实验开关和更新检测。
+4. 更新基线锁和回执后再部署；源结构变化时生成器失败关闭，不猜锚点。
+5. 原版满足本机相同功能与验收要求后，再由用户决定切回正式版、停止适配。确认账号和记录保留/同步前，不删除开发版。
 
-### 2026-11-27 实机结果
+## 可复现构建
 
-在 API23 电视安装的候选 SHA256 为 `ddadc7adb31dedf48b2e9f81ecc336147100cb1d4ee6cc4b7cc7046b7232687c`；独立 API23 守护探针11项、Java边界84项、UI20项通过。原 MPV 库和 assets 保留。上游 Go 测试及本仓库27项 Python 回归通过；这些测试分别覆盖各自边界，不代表完整视觉验收。
+只公开自有源码、最小接线和测试；第三方源码从作者tag获取。APK、原生库、解包目录、账号和设备日志不上传公开Git。
 
-| 对照 | 开启 | 关闭 | 边界 |
-|---|---|---|---|
-| 同一720P/30fps播放会话，1倍速，各约6秒 | 显示同步为真，掉帧增加2，末次音画差约15ms | 原参数恢复，掉帧增加0，末次音画差小于1ms | 连续不同片段的短窗口，不能据此证明主观画质收益 |
-| 同一会话，2倍速，各约6秒 | 显示同步为真，掉帧增加106，末次音画差约14ms | 掉帧增加115，末次音画差小于1ms | 两种状态均明显掉帧，未证明实验能改善倍速流畅度 |
+1. tools/prepare_hongguo_source.py 接入自有UI；tools/build_hongguo_preview_core.py 构建匹配自定义版本的API23 ARMv7 PIE。
+2. 核对官方清单、APK摘要/签名/API/ABI，在外盘独立 preview-apk 解码。tools/hongguo_preview_package.py 准备独立身份、中文名称、版本及原assets。
+3. tools/hongguo_dev_diagnostics.py 只启用开发版本机ADB的WebView调试并保持独立URI，不改全局网络或调试。
+4. 顺序运行 patch_hongguo_smoothing.py、patch_hongguo_playback_transport.py、patch_hongguo_official_updates.py；compile_hongguo_smoothing.py 编译三个自有Java类，排除MPVLib替身与测试类。
+5. Apktool构建；sign_hongguo_candidate.py 用唯一输出、现场版本核验、证书及全部载荷检查签名。退出0不等于成功，usage、旧DEX、缺失载荷均拒绝。
+6. 核对实际包名、名称、API/ABI、版本和CoreVersion；对精确APK做API23隔离守卫，再install -r，核对设备字节、UID和运行态。
 
-实际显示报告60.000004Hz用于同步提示，输出估计值波动且插值帧计数不可用，不能宣称60fps补帧成功。[对应 MPV 文档](https://github.com/mpv-player/mpv/blob/78d43740f52db817d98bcf24fb30a76ab6fa13ff/DOCS/man/options.rst)说明，显示同步依赖输出条件，速度调整后的帧率接近显示率时也可能不进行插值。
+过程缓存、DEX和APK使用实际挂载的外盘，缺盘失败，不回退内置。源码、Git和唯一记录留内置。稳定源不可达不能签发最新版结论。
 
-遥控键路径可从设置向下到“检查更新”，再向右经过许可入口到实验开关，确定键开启、再次确定关闭。该功能不修改上游的其他导航规则。关闭确认与恢复失败状态均保留。已知小项：设置操作可能引发两次有界状态读取；没有新增播放期轮询，不影响开关默认关闭，但尚未合并这两次请求。
+## 验收边界
 
-官方版更新到包含修复的版本后，可直接回到原“红果短剧”使用原有登录；开发版只承载额外试验。试验设置及开发签名不迁入官方版。
+控制器84项、播放策略/比例7314项、原版检测266项、UI24项及生成器/签名测试，分别覆盖各自边界，不替代最终电视验收。
+
+实际API23类及原队列测试覆盖同源/暂停/倍速/软件恢复、早期错误和过期回调。原始EOF类的同一隔离反例失败，修复后通过。更新检测隔离未来数据不写入应用，不联网或下载安装。
+
+正常应用同源对照与用户实屏反馈支持原生播放明显改善。硬件通道不更新普通SurfaceFlinger缓冲统计，**不宣称已测得60FPS**。早期外部固定片段未经过完整呈现合同，不作正常观看证据。
+
+最终包已完成实际播放、PIP/全屏、暂停/快速切换、即时及跨轮询seek切换、自然切集、后台按原合同暂停/手动恢复、进程重开和联网更新检测。原编码尺寸及1080P偏好、实际2倍速保留。真实竖屏编码1080×1920已在正常应用链路确认，子Surface608×1080与contain计算一致，原1080P偏好和实际2倍速保留。无截图或录像；结束时实验关闭。
+
+当前安装包 SHA256：dcc9c0efd43b3e2e7a35782eba82915cbd2f3c8b4286857c63c6946afae19a26。签名、实际字节、UID与运行态分别核验；不宣称所有格式、所有长期场景完美。

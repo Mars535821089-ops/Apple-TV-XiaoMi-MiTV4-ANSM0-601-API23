@@ -27,13 +27,14 @@ def main():
         environment = dict(os.environ, TMPDIR=str(work))
         classes = work / "classes"
         classes.mkdir()
-        sources = [ROOT / "src/hongguo/java/rocks/aston/hongguotv/MarsSmoothMotionController.java",
-                   ROOT / "tests/hongguo/java/rocks/aston/hongguotv/MPVLib.java"]
+        names = ("MarsSmoothMotionController", "MarsPlaybackTransport", "MarsOfficialUpdatePolicy")
+        sources = [ROOT / ("src/hongguo/java/rocks/aston/hongguotv/" + name + ".java") for name in names]
+        sources.append(ROOT / "tests/hongguo/java/rocks/aston/hongguotv/MPVLib.java")
         subprocess.run([str(args.java_bin / "javac"), "--release", "8", "-Xlint:-options", "-d", str(classes), *map(str,sources)], env=environment, check=True)
         own = work / "own.jar"
         with zipfile.ZipFile(own,"w") as archive:
             for path in classes.rglob("*.class"):
-                if path.name.startswith("MarsSmoothMotionController") and "Test" not in path.name:
+                if any(path.name == name + ".class" or path.name.startswith(name + "$") for name in names):
                     archive.write(path, path.relative_to(classes))
         dex = work / "dex"
         dex.mkdir()
@@ -47,7 +48,7 @@ def main():
         decoded = work / "decoded"
         subprocess.run([java,"-Djava.io.tmpdir="+str(work),"-jar",str(args.apktool),"d","-r","-o",str(decoded),str(tiny)],env=environment,check=True)
         sources = list((decoded / "smali").rglob("*.smali"))
-        if not sources or any(not p.name.startswith("MarsSmoothMotionController") for p in sources):
+        if not sources or any(not any(p.name == name + ".smali" or p.name.startswith(name + "$") for name in names) for p in sources):
             raise SystemExit("Unexpected/fake class in owned controller DEX")
         destination = args.decoded / "smali_classes4"
         for path in sources:

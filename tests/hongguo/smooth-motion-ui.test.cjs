@@ -174,3 +174,64 @@ test('native pending with OFF preference remains unconfirmed without automatic w
   assert.equal(s.renders.at(-1).message, '关闭请求已保存；正在等待原播放参数恢复确认，尚未确认关闭完成。');
   assert.deepEqual(bridge.writes, []);
 });
+
+test('native notification updates late OFF and configured confirmations without requests, writes or timers', () => {
+  for (const enabled of [false, true]) {
+    const d = dom(); d.page.className = '';
+    const bridge = d.host.HongguoNativePlayer = native(enabled);
+    let status = { state: 'pending', configured: enabled }, requests = 0, schedules = 0;
+    const queue = [];
+    bridge.smoothMotionStatus = () => JSON.stringify(status);
+    bridge.requestSmoothMotionStatus = () => { requests++; };
+    d.host.setTimeout = fn => { schedules++; queue.push(fn); return schedules; };
+    const installation = api().install(d.host);
+    installation.refresh();
+    while (queue.length) queue.shift()();
+    const button = d.page.querySelector('#mars-smooth-motion-toggle');
+    const message = d.page.querySelector('#mars-smooth-motion-status');
+    assert.equal(button.getAttribute('data-smooth-state'), 'pending');
+    const before = { requests, schedules };
+    status = { state: enabled ? 'configured' : 'off', configured: enabled, display_sync_active: true };
+    assert.equal(typeof installation.update, 'function');
+    installation.update();
+    assert.equal(button.getAttribute('data-smooth-state'), enabled ? 'configured' : 'off');
+    assert.equal(button.getAttribute('aria-checked'), String(enabled));
+    assert.match(message.textContent, enabled ? /报告显示同步/ : /已关闭帧混合平滑/);
+    assert.deepEqual({ requests, schedules }, before);
+    assert.deepEqual(bridge.writes, []); assert.equal(queue.length, 0);
+  }
+});
+
+test('native notification does no work while settings is hidden or the installation is disposed', () => {
+  for (const hiddenBy of ['class', 'aria', 'document', 'disposed']) {
+    const d = dom(); const installation = api().install(d.host);
+    d.page.className = '';
+    if (hiddenBy === 'class') d.page.className = 'is-hidden';
+    if (hiddenBy === 'aria') d.page.setAttribute('aria-hidden', 'true');
+    if (hiddenBy === 'document') d.host.document.hidden = true;
+    if (hiddenBy === 'disposed') installation.dispose();
+    d.page.querySelector = () => { throw Error('Inactive notification must not reconcile DOM'); };
+    d.host.HongguoNativePlayer.smoothMotionEnabled = () => { throw Error('Inactive notification must not read native'); };
+    assert.equal(typeof installation.update, 'function');
+    installation.update();
+    assert.deepEqual(d.host.HongguoNativePlayer.writes, []);
+  }
+});
+
+test('an old notification handle cannot update a replacement installation', () => {
+  const d = dom(); const old = api().install(d.host);
+  old.dispose(); const replacement = api().install(d.host); d.page.className = '';
+  const button = d.page.querySelector('#mars-smooth-motion-toggle');
+  d.host.HongguoNativePlayer = native(true);
+  assert.equal(typeof old.update, 'function');
+  old.update(); assert.equal(button.getAttribute('aria-checked'), 'false');
+  replacement.update(); assert.equal(button.getAttribute('aria-checked'), 'true');
+});
+
+test('a notification handle that no longer owns the host does no work', () => {
+  const d = dom(); const old = api().install(d.host); d.page.className = '';
+  d.host.__marsSmoothMotionInstallation = { update() {} };
+  d.page.querySelector = () => { throw Error('Superseded notification must not reconcile DOM'); };
+  assert.equal(typeof old.update, 'function');
+  old.update();
+});

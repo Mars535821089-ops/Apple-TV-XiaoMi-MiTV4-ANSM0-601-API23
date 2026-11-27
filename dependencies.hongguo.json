@@ -16,7 +16,7 @@
   "source_repo": "https://github.com/aston314/hongguo-tv",
   "source_tag": "v0.2.184",
   "source_commit": "cf20ca6f32c88108ada1e1588e53ec704b0604b1",
-  "own_ui_sha256": "b902e4b89c38221847f8ddeff99152fd941373dd45be2898f1a5075ec3e36631",
+  "own_ui_sha256": "b77bc46f382fcc3e5afabf4cf96d38e7addded1c24087a5ca1fea67c4a716e68",
   "go_toolchain": {
     "filename": "go1.27.4.darwin-arm64.tar.gz",
     "os": "darwin",
@@ -38,5 +38,11 @@
   "target_abi": "armeabi-v7a",
   "developer_package": "rocks.aston.hongguotv.mpv.mars",
   "developer_name": "红果短剧·开发版",
-  "experiment_default": false
+  "experiment_default": false,
+  "developer_version": "0.2.184-mars-dev2",
+  "developer_core_source_commit": "79ec3340b9c19dd32d78a68cc30b609fce67e11d",
+  "default_target_transport": "mediacodec_embed + NDK MediaCodec",
+  "transport_recovery": "one-time same-source GPU with original quality/speed/mode",
+  "official_update_mode": "daily upstream MPV metadata notices; no automatic APK download/install",
+  "experiment_performance_status": "failed_on_target; default remains OFF"
 }

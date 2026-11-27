@@ -152,7 +152,9 @@
       if (!nowVisible && widget) widget.controller.stop();
       wasVisible = nowVisible;
     }
-    var installation = { refresh: function () { mount(true); }, dispose: function () {
+    var installation = { refresh: function () { mount(true); }, update: function () {
+      if (!disposed && host.__marsSmoothMotionInstallation === installation && visible()) mount(false);
+    }, dispose: function () {
       disposed = true; if (observer) observer.disconnect(); destroyWidget();
       if (host.__marsSmoothMotionInstallation === installation) delete host.__marsSmoothMotionInstallation;
     } };
