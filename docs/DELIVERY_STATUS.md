@@ -1,4 +1,14 @@
-# Delivery status - 2026-11-01
+# Delivery status - 2026-11-27
+
+## Current Hongguo maintenance
+
+- Official Hongguo MPV is installed at **0.2.184 / versionCode134**. Publisher APK hash and installed bytes were checked; update retained the original package UID and first-install identity. This release includes the complete episode-directory fix. The old 0.2.136 row below is historical.
+- Separate **红果短剧·开发版**, package `rocks.aston.hongguotv.mpv.mars`, is installed at **0.2.184-mars-dev1** with its own signing identity. The original app and data remain separate. Own source, provenance and build recipe are in [HONGGUO_DEVELOPMENT.md](HONGGUO_DEVELOPMENT.md).
+- The optional frame-blending switch is default OFF and left OFF after testing. Actual short playback at 1x and 2x reached MPV display-sync mode when enabled; disabling restored the saved four options. Frame generation count remains unavailable. Short comparisons do not establish a visual improvement or solve all high-speed dropped frames.
+- Aerial 2.20 was observed installed at the start of this maintenance; the earlier 1.74 source pin remains historical and is not a current installed-version claim. No desktop overwrite or further reboot test was performed.
+- Updating every television application remains unfinished. No current official CarCast download was verified, and the Dangbei update download did not complete. CarPlay adaptation stays shelved; no acceptance result for it has changed.
+
+## Historical closeout - 2026-11-01
 
 This is a status-only closeout requested by the user, not authorization to resume adaptation. CarPlay work stays shelved; its unresolved results remain documented rather than marked passed.
 
