@@ -1,6 +1,14 @@
-# Delivery status - 2026-11-27
+# Delivery status - 2026-11-28
 
-## Current Hongguo maintenance
+## Current Hongguo maintenance - 2026-11-28
+
+Developer **0.2.185-mars-dev1 / code135** installed over the developer package with original UID, first-install identity and data retained. Installed APK matches signed SHA256 **2e94063ef9d013711d3d522beab17ff2103fbb864e0cd8335cc6b33f9f9b1cde**. Actual GoCore reports185 plus own source commit31f5106a27e12c637e9863c592df3881074fc939. Full185 Go tests and owned checks passed; exact signedAPK API23 guards passed (transport30, watcher15).
+
+Real playback retained1080P preference, actual2x, paired nativeSurface/NDK and original data. Media pause/resume, paused seek35+immediate experimentalON/OFF, same-source native restore, TV contain/window bounds, naturalEOF/next-source and normal season-list entry passed. Live author metadata check confirmed official185 with developer identity and notice-only updates intact. Frame blending remains failed/defaultOFF; this upgrade makes no new interpolation claim. Independent official184 app remains a fallback.
+
+CarPlay remains shelved; broader app updates are still incomplete. See [developer source and acceptance scope](HONGGUO_DEVELOPMENT.md).
+
+## Historical Hongguo maintenance - 2026-11-27
 
 2026-11-27 verified Hongguo delivery: developer candidate0.2.184-mars-dev2 uses paired native Surface/NDK without lowering source quality or actual2x speed; physical user feedback confirms noticeably smoother picture. Same-source smoothing handoff, paused state and contain geometry passed device checks. Frame-blending performance FAILED on this model and remains OFF. Official-author metadata watching is retained as notice-only; a live television request confirmed official0.2.184, and isolated future/replaced/higher-SDK metadata cases passed. The final progress/seek-protected watcher package is installed and byte-verified: SHA256 dcc9c0efd43b3e2e7a35782eba82915cbd2f3c8b4286857c63c6946afae19a26. Paused immediate/delayed seek-switch, fresh-process default, natural EOF/next-source and background/manual-resume checks passed. Original playback quality preference and actual2x were retained. A genuine portrait source was subsequently verified at coded/logical1080x1920 and contained child608x1080, retaining original1080P preference and actual2x. This is not an all-format or measured60fps claim.
 

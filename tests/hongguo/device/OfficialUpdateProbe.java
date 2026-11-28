@@ -10,7 +10,9 @@ import java.util.Map;
 
 /** Isolated current/future publisher metadata; never accesses app preferences or network. */
 public final class OfficialUpdateProbe {
-    private static final String BASE_SHA = "b0a66c626617c7d214e762ff2f1f097a83df39ea83358f1e273764a5b8b4b5ec";
+    private static String BASE_SHA = "b0a66c626617c7d214e762ff2f1f097a83df39ea83358f1e273764a5b8b4b5ec";
+    private static String BASE_VERSION = "0.2.184", DEV_VERSION = "0.2.184-mars-dev2", FUTURE_VERSION = "0.2.185";
+    private static int BASE_CODE = 134;
     private static Class<?> jsonType, manifestType, updaterType;
     private static int checks;
     private static Method method(Class<?> type, String name, Class<?>... arguments) throws Exception {
@@ -66,16 +68,24 @@ public final class OfficialUpdateProbe {
         jsonType = Class.forName("org.json.JSONObject");
         manifestType = Class.forName("rocks.aston.hongguotv.AppUpdater$Manifest");
         updaterType = Class.forName("rocks.aston.hongguotv.AppUpdater");
-        Object current = manifest("0.2.184", 134, 23, BASE_SHA);
+        Object config = allocate(updaterType);
+        Object initial = snapshot(config, null, "idle", false);
+        BASE_VERSION = String.valueOf(value(initial, "upstream_base_version"));
+        BASE_SHA = String.valueOf(value(initial, "upstream_base_sha256"));
+        DEV_VERSION = String.valueOf(value(initial, "current_version"));
+        BASE_CODE = ((Number) value(initial, "current_code")).intValue();
+        int dot = BASE_VERSION.lastIndexOf('.');
+        FUTURE_VERSION = BASE_VERSION.substring(0, dot + 1) + (Integer.parseInt(BASE_VERSION.substring(dot + 1)) + 1);
+        Object current = manifest(BASE_VERSION, BASE_CODE, 23, BASE_SHA);
         check("rocks.aston.hongguotv.mpv".equals(get(current, "packageName")),
                 "official identity remains official");
         Object updater = allocate(updaterType);
         Object state = snapshot(updater, current, "current", true);
         check("current".equals(value(state, "state")), "live current publisher release");
-        check("0.2.184-mars-dev2".equals(value(state, "current_version")), "real developer identity retained");
+        check(DEV_VERSION.equals(value(state, "current_version")), "real developer identity retained");
         check(Boolean.TRUE.equals(value(state, "watch_only"))
                 && Boolean.TRUE.equals(value(state, "manual_install")), "notice-only capability");
-        check("0.2.184".equals(value(state, "upstream_base_version")), "explicit upstream baseline");
+        check(BASE_VERSION.equals(value(state, "upstream_base_version")), "explicit upstream baseline");
         state = snapshot(updater, current, "current", false);
         check("idle".equals(value(state, "state"))
                 && !String.valueOf(value(state, "message")).contains("暂无新发布"), "cache never proves latest");
@@ -83,16 +93,16 @@ public final class OfficialUpdateProbe {
         check("error".equals(value(state, "state")) && "Original failure message".equals(value(state, "message")),
                 "failed check remains visible");
         String sha = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
-        Object future = manifest("0.2.185", 135, 23, sha);
+        Object future = manifest(FUTURE_VERSION, BASE_CODE + 1, 23, sha);
         state = snapshot(updater, future, "current", true);
-        check("available".equals(value(state, "state")) && "0.2.185".equals(value(state, "latest_version")),
+        check("available".equals(value(state, "state")) && FUTURE_VERSION.equals(value(state, "latest_version")),
                 "future official release is detected without masquerading developer version");
-        Object higherSdk = manifest("0.2.185", 135, 24, sha);
+        Object higherSdk = manifest(FUTURE_VERSION, BASE_CODE + 1, 24, sha);
         state = snapshot(updater, higherSdk, "current", true);
         check("incompatible".equals(value(state, "state")), "higher SDK is a notice, not lost metadata");
         check(Boolean.TRUE.equals(method(updaterType, "marsPromptState").invoke(updater)),
                 "newer incompatible release can still notify when host permits");
-        Object replacement = manifest("0.2.184", 134, 23, sha);
+        Object replacement = manifest(BASE_VERSION, BASE_CODE, 23, sha);
         state = snapshot(updater, replacement, "current", true);
         check("available".equals(value(state, "state")), "same-version replacement is detected");
 
@@ -122,7 +132,7 @@ public final class OfficialUpdateProbe {
         check(Boolean.FALSE.equals(method(updaterType, "marsDismissed").invoke(updater)), "new release not dismissed");
         method(updaterType, "defer", manifestType).invoke(updater, future);
         check(Boolean.TRUE.equals(method(updaterType, "marsDismissed").invoke(updater)), "release fingerprint dismissed");
-        set(updater, "latest", manifest("0.2.185", 135, 23, BASE_SHA));
+        set(updater, "latest", manifest(FUTURE_VERSION, BASE_CODE + 1, 23, BASE_SHA));
         check(Boolean.FALSE.equals(method(updaterType, "marsDismissed").invoke(updater)), "replacement SHA not suppressed");
         // Unsafe allocated activity/worker fields are null: obsolete code paths
         // would fail here rather than accidentally launching or downloading.

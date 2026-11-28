@@ -56,3 +56,7 @@ Hongguo MPV0.2.136 installed and opened per the user's separate request. Continu
 ## Delivery closeout update
 
 User confirmed ADB reboot acceptance completed on 2026-11-01. CarPlay remains shelved, active goal cleared. Current work is project rename and source synchronization only.
+
+## 2026-11-28 separately authorized Hongguo maintenance
+
+Official185 source changes migrated into the existing developer identity; installed0.2.185-mars-dev1 with matching device bytes and original data identity. Source, build, final signedAPK API23 guards and live playback/update-watcher checks passed. Details and limits: docs/HONGGUO_DEVELOPMENT.md and progress.md. This maintenance does not resume the historical CarPlay stages or mark broader application updates complete. Frame blending remains performance-failed and OFF; native playback retains original quality and speed.

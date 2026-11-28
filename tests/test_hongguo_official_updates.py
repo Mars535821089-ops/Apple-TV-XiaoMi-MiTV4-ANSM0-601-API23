@@ -172,10 +172,14 @@ class WatcherTests(unittest.TestCase):
             root = Path(tmp)
             target = root / 'AndroidManifest.xml'
             target.write_text('<manifest package="'+mod.DEV_PACKAGE+'"/>')
-            for mounted in (True, False):
-                with patch.object(mod.os.path, 'ismount', return_value=mounted), self.assertRaises(ValueError):
-                    mod.prepare(root, root/'nonexistent-lock')
-                self.assertEqual(target.read_text(), '<manifest package="'+mod.DEV_PACKAGE+'"/>')
+            with patch.object(mod.os.path, 'ismount', return_value=False), self.assertRaises(ValueError):
+                mod.prepare(root, root/'nonexistent-lock')
+            self.assertEqual(target.read_text(), '<manifest package="'+mod.DEV_PACKAGE+'"/>')
+        # TMPDIR is intentionally external during builds; it cannot stand in
+        # for an internal path. Use the existing source directory, without writes.
+        internal = Path(__file__).resolve().parent
+        with patch.object(mod.os.path, 'ismount', return_value=True), self.assertRaises(ValueError):
+            mod.prepare(internal, internal/'nonexistent-lock')
 
 
 if __name__ == '__main__':
