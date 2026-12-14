@@ -60,3 +60,14 @@ User confirmed ADB reboot acceptance completed on 2026-11-01. CarPlay remains sh
 ## 2026-11-28 separately authorized Hongguo maintenance
 
 Official185 source changes migrated into the existing developer identity; installed0.2.185-mars-dev1 with matching device bytes and original data identity. Source, build, final signedAPK API23 guards and live playback/update-watcher checks passed. Details and limits: docs/HONGGUO_DEVELOPMENT.md and progress.md. This maintenance does not resume the historical CarPlay stages or mark broader application updates complete. Frame blending remains performance-failed and OFF; native playback retains original quality and speed.
+
+## 2026-12-14 developer Hongguo maintenance
+
+Scope: only developer Hongguo0.2.188-mars-dev1; Aerial and other apps excluded by the user's latest request.
+
+- [complete] Official188 source/APK/signature/API23 and existing developer baseline verified.
+- [complete] Playback adaptation migrated, rebuilt, signed and tested; full188 Core/UI retained.
+- [complete] Data-preserving developer update, installed bytes/runtime identity and actual playback/history/EOF/update-watcher checks verified.
+- [complete] Owned source/provenance and publication checks prepared; verify remote SHA against local HEAD before closing delivery.
+
+Weights for this upgrade: migration60%, installation/acceptance/source40%. Upgrade acceptance and source delivery are complete subject to the final remote-SHA gate recorded by the delivery receipt. This does not resume CarPlay or claim broader app upgrades complete.

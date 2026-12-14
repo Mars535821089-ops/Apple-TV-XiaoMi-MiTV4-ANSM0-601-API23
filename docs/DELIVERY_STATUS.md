@@ -1,6 +1,12 @@
-# Delivery status - 2026-11-28
+# Delivery status - 2026-12-14
 
-## Current Hongguo maintenance - 2026-11-28
+## Current Hongguo maintenance - 2026-12-14
+
+Only developer Hongguo was upgraded to **0.2.188-mars-dev1/code138**, retaining original developer identity, first-install record and all preferences including1080P, actual2x and danmaku. Installed APK matches SHA256 **47af1985786ca3b740842075843457a3e52fda9d47ac23d2ff4e3496aa0d9fc2**; running GoCore reports188 plus owned source5d9c68c622f707cf96b2e9908c870e7233ecd198. Aerial and other apps were not upgraded.185 developer recovery artifact retained.
+
+Full188 Go, owned Python58/UI24/Java84+7314+266, upstream playback188 and exact signedAPK API23 transport30/watcher15 checks passed. Real episode5 playback, pause/resume, paused seek35+immediate experimentON/OFF, same-source native restore, native contain sizing, history35/resume and realEOF/next episode after normal near-end seek passed. Live official188 notice-only check passed. Frame blending remains failed/defaultOFF; broader acceptance limits remain in [developer documentation](HONGGUO_DEVELOPMENT.md).
+
+## Historical Hongguo maintenance - 2026-11-28
 
 Developer **0.2.185-mars-dev1 / code135** installed over the developer package with original UID, first-install identity and data retained. Installed APK matches signed SHA256 **2e94063ef9d013711d3d522beab17ff2103fbb864e0cd8335cc6b33f9f9b1cde**. Actual GoCore reports185 plus own source commit31f5106a27e12c637e9863c592df3881074fc939. Full185 Go tests and owned checks passed; exact signedAPK API23 guards passed (transport30, watcher15).
 
