@@ -1,6 +1,10 @@
-# Delivery status - 2026-12-14
+# Delivery status - 2026-12-19
 
-## Current Hongguo maintenance - 2026-12-14
+## Current Hongguo maintenance - 2026-12-19
+
+Official0.2.191/code141/API23 candidate was adapted from source f2d6c7213ea46ff5672bb79e72439363de4a8585 with owned UI source7b376847b474a1fd67c820b53ac70b5d9c62c56b. Signed candidate SHA256 **16191bf26af7852543d9efb118f77799e60e520a57118b48a9635a7cb189a389**. Source, Go tests, owned Python58/UI24/Java84+7314+266 and release metadata checks passed. **The TV has not been upgraded yet**: no ADB device is currently online at the previously used address, so no 191 installation or live acceptance is claimed. Last verified installed release remains0.2.188-mars-dev1. See [candidate and acceptance details](HONGGUO_DEVELOPMENT.md).
+
+## Historical Hongguo maintenance - 2026-12-14
 
 Only developer Hongguo was upgraded to **0.2.188-mars-dev1/code138**, retaining original developer identity, first-install record and all preferences including1080P, actual2x and danmaku. Installed APK matches SHA256 **47af1985786ca3b740842075843457a3e52fda9d47ac23d2ff4e3496aa0d9fc2**; running GoCore reports188 plus owned source5d9c68c622f707cf96b2e9908c870e7233ecd198. Aerial and other apps were not upgraded.185 developer recovery artifact retained.
 

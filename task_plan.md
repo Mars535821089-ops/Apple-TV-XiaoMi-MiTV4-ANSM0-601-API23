@@ -71,3 +71,15 @@ Scope: only developer Hongguo0.2.188-mars-dev1; Aerial and other apps excluded b
 - [complete] Owned source/provenance and publication checks prepared; verify remote SHA against local HEAD before closing delivery.
 
 Weights for this upgrade: migration60%, installation/acceptance/source40%. Upgrade acceptance and source delivery are complete subject to the final remote-SHA gate recorded by the delivery receipt. This does not resume CarPlay or claim broader app upgrades complete.
+
+## 2026-12-19 Hongguo developer 0.2.191
+
+Scope remains developer Hongguo only.
+
+- [complete] Official0.2.191/source/API23/signature and tool versions verified.
+- [complete] Adapted full Core/UI built; Go suite and owned Python58/UI24/Java84+7314+266 checks passed.
+- [complete] Candidate signed, certificate and payload verified: SHA25616191bf26af7852543d9efb118f77799e60e520a57118b48a9635a7cb189a389.
+- [blocked by device availability] Install over the existing developer package, retain its UID/data, and verify 191 on TV. Previous TV address192.168.50.182 is not currently connected to ADB.
+- [pending] Finish live playback/official notice acceptance and sync owned release metadata to GitHub.
+
+Weights: migration60%, install/acceptance/source40%. Verified progress60%; remaining40% covers television install/live acceptance and source synchronization. Do not claim the TV is upgraded until observed installed and running version changes.
