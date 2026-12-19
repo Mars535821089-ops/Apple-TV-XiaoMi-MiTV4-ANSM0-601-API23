@@ -79,7 +79,8 @@ Scope remains developer Hongguo only.
 - [complete] Official0.2.191/source/API23/signature and tool versions verified.
 - [complete] Adapted full Core/UI built; Go suite and owned Python58/UI24/Java84+7314+266 checks passed.
 - [complete] Candidate signed, certificate and payload verified: SHA25616191bf26af7852543d9efb118f77799e60e520a57118b48a9635a7cb189a389.
+- [complete] Sync the version lock, source reference and acceptance documentation to GitHub. Remote commit:3ba70116c5aeb0d4f769756d5156a3b65d4ebc09.
 - [blocked by device availability] Install over the existing developer package, retain its UID/data, and verify 191 on TV. Previous TV address192.168.50.182 is not currently connected to ADB.
-- [pending] Finish live playback/official notice acceptance and sync owned release metadata to GitHub.
+- [pending] Finish live playback and official notice acceptance on the TV.
 
-Weights: migration60%, install/acceptance/source40%. Verified progress60%; remaining40% covers television install/live acceptance and source synchronization. Do not claim the TV is upgraded until observed installed and running version changes.
+Weights: migration60%, install/acceptance/source40%, with source synchronization assigned10% of the total. Verified progress70%; remaining30% covers television connection, installation and live acceptance. Do not claim the TV is upgraded until installed bytes and the running version are observed.
