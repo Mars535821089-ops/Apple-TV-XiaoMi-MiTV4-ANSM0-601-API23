@@ -2,7 +2,9 @@
 
 ## Current Hongguo maintenance - 2026-12-19
 
-Official0.2.191/code141/API23 candidate was adapted from source f2d6c7213ea46ff5672bb79e72439363de4a8585 with owned UI source7b376847b474a1fd67c820b53ac70b5d9c62c56b. Signed candidate SHA256 **16191bf26af7852543d9efb118f77799e60e520a57118b48a9635a7cb189a389**. Source, Go tests, owned Python58/UI24/Java84+7314+266 and release metadata checks passed. **The TV has not been upgraded yet**: no ADB device is currently online at the previously used address, so no 191 installation or live acceptance is claimed. Last verified installed release remains0.2.188-mars-dev1. See [candidate and acceptance details](HONGGUO_DEVELOPMENT.md).
+Official0.2.191/code141/API23 candidate was adapted from source f2d6c7213ea46ff5672bb79e72439363de4a8585 with owned UI source7b376847b474a1fd67c820b53ac70b5d9c62c56b. Signed candidate SHA256 **16191bf26af7852543d9efb118f77799e60e520a57118b48a9635a7cb189a389**. Source, Go tests, owned Python58/UI24/Java84+7314+266, release metadata and exact API23 probes passed.
+
+The TV is now installed at **0.2.191-mars-dev1/code141**. Installed bytes match the signed candidate; UID10037 and the original first-install record were retained. Runtime CoreVersion, native MediaCodec output, 1080P preference, actual2x speed, AudioTrack output, and notice-only official191 update status were verified. Frame blending remains OFF. Aerial and other apps were untouched.
 
 ## Historical Hongguo maintenance - 2026-12-14
 

@@ -206,6 +206,6 @@ Full188 Go, Python58/UI24/Java84+7314+266/upstream playback188 and exact APK API
 
 Official MPV0.2.191/code141/source f2d6c7213ea46ff5672bb79e72439363de4a8585 verified. Adapted source commit7b376847b474a1fd67c820b53ac70b5d9c62c56b. Full191 Go suite; owned Python58, UI24 and Java84+7314+266 passed. Official APK hash and signer verified; candidate developer APK SHA256 16191bf26af7852543d9efb118f77799e60e520a57118b48a9635a7cb189a389 signed and payload verified. This proves a prepared candidate, not TV installation.
 
-TV was previously verified at192.168.50.182 but is currently absent from ADB; ARP for that address is incomplete. No TV install occurred. Continue only after the TV reconnects or its current IP is supplied. Preserve prior0.2.188 data and do an in-place install. CarPlay remains shelved; Aerial/other apps out of scope. No network change, screenshot, recording or ADB permission change.
+TV was reconnected at192.168.50.182 and installed in place. Exact signed APK bytes, UID10037, first-install identity, version141 and running CoreVersion were verified. Runtime confirmed native MediaCodec/NDK output, 1080P, actual2x, AudioTrack and notice-only official191 status. CarPlay remains shelved; Aerial/other apps out of scope. No network change, screenshot, recording or ADB permission change.
 
 Version lock and owned upgrade/acceptance documentation synced to the public branch in commit3ba70116c5aeb0d4f769756d5156a3b65d4ebc09; remote SHA matched. This does not count television installation as complete.
