@@ -15,6 +15,43 @@ def patch_validation(source):
 ''', 1)
 
 
+def patch_startup(source):
+    if 'func (s *playbackRepairService) check() <-chan struct{} {' in source:
+        if 'defer signalReady()' not in source:
+            raise ValueError('Incomplete local initialization signal')
+        return source
+    start = source.index('func (s *playbackRepairService) check() {')
+    end = source.index('func (s *playbackRepairService) resolve(', start)
+    block = source[start:end]
+    replacements = (
+        ('check() {', 'check() <-chan struct{} {'),
+        ('\t\treturn\n\t}\n\tjob, stop :=', '\t\treturn nil\n\t}\n\tjob, stop :='),
+        ('\tgo func() {\n\t\tdefer stop()', '''\tready := make(chan struct{})
+\tvar readyOnce sync.Once
+\tsignalReady := func() { readyOnce.Do(func() { close(ready) }) }
+\tgo func() {
+\t\tdefer stop()
+\t\tdefer signalReady()'''),
+        ('\t\t\t\tif err == nil && valid {', '\t\t\t\tsignalReady()\n\t\t\t\tif err == nil && valid {'),
+        ('\t}()\n}\n', '\t}()\n\treturn ready\n}\n'),
+    )
+    for old, new in replacements:
+        if block.count(old) != 1:
+            raise ValueError('Repair startup source contract changed: ' + old)
+        block = block.replace(old, new, 1)
+    return source[:start] + block + source[end:]
+
+
+def patch_startup_gate(source):
+    new = '\tif localReady := s.repair.check(); localReady != nil {\n\t\t<-localReady\n\t}\n'
+    if new in source:
+        return source
+    old = '\ts.repair.check()\n'
+    if source.count(old) != 1:
+        raise ValueError('Server startup initialization contract changed')
+    return source.replace(old, new, 1)
+
+
 def patch(source):
     if 'LastFailureStage' in source:
         if 's.lastFailureReason = err.Error()' not in source:

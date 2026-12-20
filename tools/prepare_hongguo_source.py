@@ -13,6 +13,7 @@ from patch_hongguo_quality_dimensions import patch as patch_quality_dimensions
 from patch_hongguo_media_dimensions import patch as patch_media_dimensions
 from patch_hongguo_repair_diagnostics import patch as patch_repair_diagnostics
 from patch_hongguo_repair_diagnostics import patch_validation
+from patch_hongguo_repair_diagnostics import patch_startup, patch_startup_gate
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = [
@@ -32,6 +33,8 @@ PATHS = [
     "core/cmd/hongguotv/repair_diagnostics_test.go",
     "core/internal/jsupdate/manager.go",
     "core/internal/jsupdate/validation_deadline_test.go",
+    "core/cmd/hongguotv/main.go",
+    "core/cmd/hongguotv/repair_startup_test.go",
 ]
 
 
@@ -123,11 +126,14 @@ def main():
     shutil.copyfile(ROOT / 'src/hongguo/go/media_dimensions.go', source / 'core/cmd/hongguotv/mars_media_dimensions.go')
     shutil.copyfile(ROOT / 'patches/hongguo/media_dimensions_test.go', source / 'core/cmd/hongguotv/media_dimensions_test.go')
     repair = source / 'core/cmd/hongguotv/playback_repair.go'
-    repair.write_text(patch_repair_diagnostics(repair.read_text()))
+    repair.write_text(patch_startup(patch_repair_diagnostics(repair.read_text())))
     shutil.copyfile(ROOT / 'patches/hongguo/repair_diagnostics_test.go', source / 'core/cmd/hongguotv/repair_diagnostics_test.go')
     manager = source / 'core/internal/jsupdate/manager.go'
     manager.write_text(patch_validation(manager.read_text()))
     shutil.copyfile(ROOT / 'patches/hongguo/validation_deadline_test.go', source / 'core/internal/jsupdate/validation_deadline_test.go')
+    main_source = source / 'core/cmd/hongguotv/main.go'
+    main_source.write_text(patch_startup_gate(main_source.read_text()))
+    shutil.copyfile(ROOT / 'patches/hongguo/repair_startup_test.go', source / 'core/cmd/hongguotv/repair_startup_test.go')
     if git("status", "--porcelain"):
         subprocess.run(["git", "add", *PATHS], cwd=source, check=True)
         subprocess.run(["git", "commit", "-m", "fix: tighten consecutive episode playback"], cwd=source, check=True)
