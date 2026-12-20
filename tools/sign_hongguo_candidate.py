@@ -22,20 +22,18 @@ VOLUME = Path('/Volumes/Mars-私人服务器')
 BUILD_ROOT = VOLUME / '内置盘写入统一管理/01-编译与构建'
 CERTIFICATE = '1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953'
 SUCCESS_MARKER = 'Successfully processed 1 APKs and 0 errors'
-SIGNER_RELEASE = 'https://api.github.com/repos/patrickfav/uber-apk-signer/releases/latest'
+SIGNER_RELEASE = 'https://github.com/patrickfav/uber-apk-signer/releases/latest'
 
 
 def require_current_signer():
     """Every signing attempt must freshly confirm the pinned official stable tag."""
     try:
-        request = urllib.request.Request(SIGNER_RELEASE, headers={
-            'User-Agent': 'Hongguo-source-maintenance', 'Accept': 'application/vnd.github+json'})
+        request = urllib.request.Request(SIGNER_RELEASE, headers={'User-Agent': 'Hongguo-source-maintenance'})
         with urllib.request.urlopen(request, timeout=20) as response:
-            current = json.load(response)
-        if (current.get('tag_name') != 'v1.3.0' or current.get('draft') is not False
-                or current.get('prerelease') is not False):
+            match = re.fullmatch(r'https://github\.com/patrickfav/uber-apk-signer/releases/tag/(v[0-9]+\.[0-9]+\.[0-9]+)', response.geturl())
+        if not match or match.group(1) != 'v1.3.0':
             raise ValueError('Official stable release is not the pinned v1.3.0 candidate')
-        return {'tag': current['tag_name'], 'source': SIGNER_RELEASE,
+        return {'tag': match.group(1), 'source': SIGNER_RELEASE,
                 'checked_at': datetime.now(timezone.utc).isoformat()}
     except Exception as error:
         raise ValueError('Signer stable version freshness not confirmed: ' + str(error)) from error
@@ -92,6 +90,10 @@ def payload_inventory(source):
             inventory[entry.filename] = {'sha256': digest.hexdigest(), 'size': entry.file_size}
     if 'AndroidManifest.xml' not in inventory or not any(re.fullmatch(r'classes\d*\.dex', name) for name in inventory):
         raise ValueError('APK is missing manifest or DEX payload')
+    # compile_hongguo_smoothing.py puts the three owned playback/update
+    # adapters in classes4.dex. Comparing bytes alone accepts matching omissions.
+    if not inventory.get('classes4.dex', {}).get('size'):
+        raise ValueError('Developer APK is missing the owned classes4.dex payload')
     return inventory
 
 

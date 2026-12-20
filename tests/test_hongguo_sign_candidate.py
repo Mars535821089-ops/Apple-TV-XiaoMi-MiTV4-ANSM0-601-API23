@@ -1,7 +1,6 @@
 """Offline signing regressions; APK fixtures stay in memory."""
 import importlib.util
 import io
-import json
 from pathlib import Path
 import unittest
 import warnings
@@ -18,8 +17,20 @@ SUCCESS = '''VERIFY
         SHA256: ''' + CERT + ''' / SHA256withRSA
 Successfully processed 1 APKs and 0 errors
 '''
+
+
+class ReleaseResponse(io.BytesIO):
+    def __init__(self, url):
+        super().__init__(b'')
+        self.url = url
+
+    def geturl(self):
+        return self.url
+
+
 PAYLOAD = [('AndroidManifest.xml', b'manifest'), ('classes.dex', b'new dex'),
            ('classes2.dex', b'other dex'), ('assets/index.html', b'html'),
+           ('classes4.dex', b'owned playback and updater dex'),
            ('lib/armeabi-v7a/libmpv.so', b'native')]
 
 
@@ -35,24 +46,27 @@ def apk(entries):
 
 
 class SignCandidateTest(unittest.TestCase):
+    def test_identically_incomplete_input_and_output_are_rejected(self):
+        missing = [(name, content) for name, content in PAYLOAD if name != 'classes4.dex']
+        with self.assertRaisesRegex(ValueError, 'classes4.dex'):
+            gate.verify_payload(apk(missing), apk(missing))
+
     def test_current_official_signer_stable_is_verified_online(self):
-        release = {'tag_name': 'v1.3.0', 'prerelease': False, 'draft': False}
-        with patch('urllib.request.urlopen', return_value=io.BytesIO(json.dumps(release).encode())) as request:
+        source = 'https://github.com/patrickfav/uber-apk-signer/releases/latest'
+        with patch('urllib.request.urlopen', return_value=ReleaseResponse(source[:-6] + 'tag/v1.3.0')) as request:
             result = gate.require_current_signer()
         self.assertEqual(result['tag'], 'v1.3.0')
-        self.assertEqual(result['source'], 'https://api.github.com/repos/patrickfav/uber-apk-signer/releases/latest')
+        self.assertEqual(result['source'], source)
         self.assertIn('checked_at', result)
         self.assertEqual(request.call_args.args[0].full_url, result['source'])
         self.assertEqual(request.call_args.kwargs['timeout'], 20)
 
     def test_new_or_invalid_official_signer_stable_blocks_signing(self):
-        releases = [{'tag_name': 'v1.4.0', 'prerelease': False, 'draft': False},
-                    {'tag_name': 'v1.3.0', 'prerelease': True, 'draft': False},
-                    {'tag_name': 'v1.3.0', 'prerelease': False, 'draft': True},
-                    {'tag_name': 'v1.3.0'}, {}]
-        for release in releases:
-            with self.subTest(release=release):
-                with patch('urllib.request.urlopen', return_value=io.BytesIO(json.dumps(release).encode())):
+        releases = ['v1.4.0', 'v1.3.0-rc1', 'latest', 'v1.2.9', 'v1.3.0?untrusted=1']
+        for tag in releases:
+            with self.subTest(tag=tag):
+                source = 'https://github.com/patrickfav/uber-apk-signer/releases/latest'
+                with patch('urllib.request.urlopen', return_value=ReleaseResponse(source[:-6] + 'tag/' + tag)):
                     with self.assertRaisesRegex(ValueError, 'freshness not confirmed'):
                         gate.require_current_signer()
 
@@ -60,7 +74,7 @@ class SignCandidateTest(unittest.TestCase):
         with patch('urllib.request.urlopen', side_effect=TimeoutError('offline')):
             with self.assertRaisesRegex(ValueError, 'freshness not confirmed'):
                 gate.require_current_signer()
-        with patch('urllib.request.urlopen', return_value=io.BytesIO(b'not JSON')):
+        with patch('urllib.request.urlopen', return_value=ReleaseResponse('https://github.com/patrickfav/uber-apk-signer/releases/tag/latest')):
             with self.assertRaisesRegex(ValueError, 'freshness not confirmed'):
                 gate.require_current_signer()
 

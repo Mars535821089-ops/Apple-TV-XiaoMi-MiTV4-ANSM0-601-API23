@@ -219,3 +219,19 @@ Added one refresh/retry through the existing anonymous playback identity cache o
 Built official0.2.191 source plus owned UI and retry patch as dev2 source commit04bab52926fca42361e40cde7d49c0e0bcad886b. Official stable check at build/sign time remained v0.2.191/code141; official MPV APK SHA256fff77082997f69ede624429869bf8b4f4c9c45e22f32522be556a6dc229090ff. Signed dev2 candidate and TV-pulled installed bytes match SHA256 3bc4bd6168a1201f359c50bf1bbf41419f93556946eab965c9b151f600ccb5f0. UID10037, data directory and first-install timestamp2026-11-27 07:28:55 persisted; the prior dev1 APK remains as an external rollback artifact.
 
 After a fresh core process, the TV returned HTTP200 for the same VID at the original1080P preference, with1920×1080 bytevc1 metadata. The TV core prepared 8,913,357 bytes, completed download/decryption, and served byte-range HTTP206. The media stream fully decoded as HEVC video plus AAC audio on the validation host. The app's visible TV player has not yet been observed rendering this episode; this remains a separate pending acceptance item. No TV Wi-Fi, DNS, firmware or ADB configuration was changed.
+# 2026-12-20 Hongguo 0.2.192 consecutive-episode handoff
+
+Official stable MPV 0.2.192/code142 was checked at the release and install/build gates; its API23/ARMv7 package SHA256 is `f40659383a64b91432942db16649f529e9d053900e33c69f80b5e7aee9f6ef8d`. Official source tag v0.2.192 resolves to commit `bc22d7ae17ac28062966f6055df5a66c422fd49b`.
+
+Diagnosis: automatic next-episode playback allowed only 1200ms for a pending full-episode prefetch, then canceled it and re-resolved in the foreground. The 0.2.192 dev3 source commit `6d9d48eb4bc27c51a3e5ff0adab7892e5e1ba2d0` preserves the pending full prefetch for up to 6500ms only on automatic continuation; manual and range handoffs stay at 1200ms. Five transformer regressions, JavaScript syntax check, and full target Go package tests passed.
+
+Signed 0.2.192-mars-dev3 is installed on MiTV4-ANSM0/API23/ARMv7. Candidate/installed APK MD5 matches; package reports version 0.2.192-mars-dev3 and retains UID/first install time 2026-11-27 07:28:55. Core runtime reports commit `6d9d48...`. Actual consecutive-episode visual frame/black-gap acceptance is still outstanding; no zero-black claim is made.
+
+### 红果开发版自然切集：画面与取源分离
+
+- dev3 实机：5→6 失败后手动重试恢复同一目标；7→8 已预取但仍有约 1060ms 的 WebView 黑底状态。没有实屏测光，也没有证据表明改 Wi-Fi 会缩短本地换源。
+- dev4 候选已纳入可重复源码生成；定向回归、64 项 Python 和 24 项界面测试通过。电视旧版 WebView 已实测隔离样式，保留画面时隐藏海报、重置画面时显示、开播后隐藏。仍需验收安装字节、原适配、自然切集及长时稳定性。
+- 覆盖安装前从同一 dev3 真机进程复核基线：目标第 2、3、4、5、7、8、10、11 集均为自然换集且整集预取已完成，开播总耗时分别为 1199、1059、1041、1012、1054、1073、999、1003ms，无前台取源。第 11→12 集仍停在 `VIDEO_MODEL_EMPTY`。保留这一失败作为独立恢复用例，不能以成功样本掩盖。dev4 核心产物已生成，不等于已签名或已部署。
+- 后续已签名并部署 dev4，实际安装字节SHA256为 e4f1faa021529a4c2c5866d08f6b974e2142d89a2e564faaee63eca343881992，原身份保留。自然切集1072/900/962ms；无分集封面时海报在重置期间可见，开播后隐藏。硬解、1920×1080和2倍速实测保留。长时连播再次遭空片源，仍未通过。
+- dev5 一次准备恢复候选已通过10项定向和6项原恢复测试，源码 da383dc442079de1c339e877f7fb723838c27bf1；外盘 source-recovery-192.IJVajz 正在构建，未安装。当前总体估算仍为82%，不得用构建或海报状态宣称所有问题解决。
+- 后续 dev5 已签名部署；安装字节SHA256为7164cdcbd8fba105ee575b9077599b3069e51d37b9279b79a96d241b6f9135de，原UID／首次安装保留，运行核心匹配。经原历史记录恢复同剧，第12集已实际开播；自动取源失败后的单次恢复仍在观察，不提前标记通过。

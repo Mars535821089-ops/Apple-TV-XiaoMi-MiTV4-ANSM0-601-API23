@@ -6,10 +6,16 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+from patch_hongguo_episode_handoff import patch as patch_episode_handoff
+from patch_hongguo_episode_artwork import patch as patch_episode_artwork
+from patch_hongguo_source_recovery import patch as patch_source_recovery
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = [
     "core/cmd/hongguotv/ui/index.html",
+    "core/cmd/hongguotv/ui/app.js",
+    "core/cmd/hongguotv/ui/app.css",
+    "core/cmd/hongguotv/ui/playback-recovery.js",
     "core/cmd/hongguotv/ui/mars-smooth-motion.js",
     "core/cmd/hongguotv/playback_profile.go",
     "core/cmd/hongguotv/profile_identity_retry_test.go",
@@ -76,7 +82,7 @@ def main():
     if not changed.issubset(set(PATHS)):
         raise SystemExit("Source fork contains changes outside the owned UI integration")
     own = ROOT / "src/hongguo/ui/mars-smooth-motion.js"
-    target = source / PATHS[1]
+    target = source / "core/cmd/hongguotv/ui/mars-smooth-motion.js"
     index = source / PATHS[0]
     html = index.read_text()
     script = '  <script src="/mars-smooth-motion.js"></script>'
@@ -85,14 +91,24 @@ def main():
         raise SystemExit("Publisher UI integration point changed")
     if script not in html:
         index.write_text(html.replace(anchor, anchor + "\n" + script))
+    app = source / "core/cmd/hongguotv/ui/app.js"
+    css = source / "core/cmd/hongguotv/ui/app.css"
+    patched_app, patched_css = patch_episode_artwork(patch_episode_handoff(app.read_text()), css.read_text())
+    policy = source / "core/cmd/hongguotv/ui/playback-recovery.js"
+    patched_app, patched_policy = patch_source_recovery(patched_app, policy.read_text())
+    app.write_text(patched_app)
+    css.write_text(patched_css)
+    policy.write_text(patched_policy)
     if not target.exists() or target.read_bytes() != own.read_bytes():
         shutil.copyfile(own, target)
     apply_profile_identity_retry(source)
     if git("status", "--porcelain"):
         subprocess.run(["git", "add", *PATHS], cwd=source, check=True)
-        subprocess.run(["git", "commit", "-m", "fix: retry playback after anonymous identity refresh"], cwd=source, check=True)
+        subprocess.run(["git", "commit", "-m", "fix: tighten consecutive episode playback"], cwd=source, check=True)
     receipt = {"upstream_base": args.base_commit, "source_commit": git("rev-parse", "HEAD"), "version": args.version,
-               "ui_sha256": hashlib.sha256(own.read_bytes()).hexdigest(), "profile_identity_retry": True}
+               "ui_sha256": hashlib.sha256(own.read_bytes()).hexdigest(), "profile_identity_retry": True,
+               "automatic_full_prefetch_handoff_ms": 6500, "android_mpv_episode_artwork": True,
+               "android_mpv_automatic_empty_source_retry": 1}
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt))
