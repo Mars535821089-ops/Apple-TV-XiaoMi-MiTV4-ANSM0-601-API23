@@ -10,6 +10,8 @@ The installed build retains native hardware output, 1080P preference, actual 2x 
 
 Subsequent controlled tests on the installed TV verified one empty-response recovery to the same next episode using a real successful server response, and two consecutive empty responses stopping after one retry with no third request over 34 seconds. After removing injection, explicit same-episode retry resumed real playback. These are controlled client-fault tests; natural upstream-failure recovery and broad long-session acceptance remain separate.
 
+After restoring the author rule and cold reentry, a separate dev7 run on the original sample's series completed25→34: nine natural transitions841–1079ms (median932ms), all fully prefetched with no foreground lookup. A bounded passive observer recorded nine successful preparation responses and restored the original fetch function. Native hardware output,1080P preference and actual2x remained intact; no new source failure appeared in this run. This bounded result does not erase the earlier failure or prove zero physical black frames/output drops. Overall delivery estimate is84%; the goal remains open.
+
 Aerial, other applications, network settings and the shelved CarPlay work are unchanged in this maintenance.
 
 ## Historical Hongguo maintenance - 2026-12-19
