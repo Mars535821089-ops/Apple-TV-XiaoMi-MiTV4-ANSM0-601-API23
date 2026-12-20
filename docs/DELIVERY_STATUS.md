@@ -2,7 +2,7 @@
 
 ## Current Hongguo maintenance - 2026-12-20
 
-Installed developer Hongguo is **0.2.192-mars-dev10/code142**, based on official source bc22d7ae17ac28062966f6055df5a66c422fd49b and adapted source22fa28138cf3ef200091dc90f4982171512bd40c. Signed and TV-pulled APK SHA256 both match **7e0bcf6ed972d483e544413a2510bc147b7856ed9337c1e7723ad3ae04eaa403**. Original developer UID and first-install record were preserved; the actual Go status endpoint reports the matching dev10 core version. The exact signed APK contains all three owned playback/update classes and their host references.
+Installed developer Hongguo is **0.2.192-mars-dev11/code142**, based on official source bc22d7ae17ac28062966f6055df5a66c422fd49b and adapted source22fa28138cf3ef200091dc90f4982171512bd40c. Signed and TV-pulled APK SHA256 both match **de08e2b91c25d450bf1ed30f294adf46a182edb7b2cd961bd27eaf77d73ecae2**. Original developer UID and first-install record were preserved; the actual Go status endpoint reports the matching dev11 core version. The exact signed APK contains all three owned playback/update classes and their host references.
 
 dev6 separated known dimensions from advertised quality labels but failed the live same-source comparison: it still reported1280×1080 for independently confirmed1280×720 media. dev7 now checks prepared container metadata after successful preparation across sources. The same original TV request returns1280×720 in both Range and full-cache modes while retaining the1080P selection and all360/480/540/720/1080 options. Full core/profile suites and the captured real-header regression passed. This fixes dimensions reporting; it does not create1080P detail absent from the supplied media. Controlled recovery results below were recorded on dev5, not re-executed on dev7.
 
@@ -68,3 +68,7 @@ Conclusion: desktop setup, Hongguo installation and user-confirmed ADB reboot ac
 ## dev10 output-drop diagnosis
 
 A controlled same-file1920×1080 HEVC/30fps2x compositor experiment measured14/19/22 software VO-drop increments with the full overlay visible/hidden/visible. It did not support hiding the overlay as a performance repair. Full UI, prior programme, cohort completion, preferences and native playback were restored. The installed app is unchanged. Source contracts and limitations are recorded in [performance evidence](HONGGUO_PERFORMANCE.md); physical smoothness and remaining native-pacing work stay open. Overall remains86%.
+
+## dev11 backend comparison
+
+Installed dev11 retains NDK1 by default. The same full local1920×1080 HEVC30fps file at2x measured65/86/49 softwareVO drops across NDK/JNI/NDK windows of~5seconds with unchangedaudio/vo policies and fullUI. JNI was not accepted as an improvement. DefaultNDK1, originalprogramme/records and preferences were restored. ActualAPI23 null/stale-owner guard and backend switching were exercised; no performance repair is claimed from this experiment. [Detailed evidence and limitations](HONGGUO_PERFORMANCE.md). Overall remains86%.

@@ -31,3 +31,15 @@
 自有生成器新增`requestNativeCodecProbe(diagnostic_id, javaBackend)`：请求只排入现有主线程Runnable，核对当前会话、原生模式、播放器所有权及输出就绪后，通过原同源停止栅栏重新建立解码器。原文件、质量、速度、暂停意图保留；默认仍NDK1，JNI0仅为当前视频的临时数据标记，不写偏好，普通下一集不继承。未提供任意MPV属性写入接口，未更改audio同步或vo掉帧策略。
 
 44项相关Python生成约束检查通过，原Go源码仍22fa281；dev11仅更改版本标识及Android实验入口。新工具`probe_hongguo_codec.js`要求完整本地文件、真实高清、同源完整界面及2倍速，逐段核对请求后端、音频、Surface和计数语义，结束明确恢复NDK1及原进度。遇到恢复失败须报告并由正常应用流程恢复，不把回退GPU的数据当成同类成功。候选已构建，尚未取得API23实机和性能通过证据。
+
+### dev11 实机结果
+
+候选已在API23电视安装并校验回读SHA256：de08e2b91c25d450bf1ed30f294adf46a182edb7b2cd961bd27eaf77d73ecae2，实际Go为dev11-22fa281。默认NDK1、原生Surface、实际2倍速和规则revision3正常；空／过期会话请求没有切换或重新加载。
+
+同一完整本地文件、1920×1080 HEVC/30fps、完整界面及2倍速，NDK→JNI→NDK三段约5秒，软件VO掉帧增量分别65、86、49。各段都核对audio同步与vo掉帧策略，源文件一致；输入为相近重叠片段。JNI没有改善，不改变默认后端。工具完成后明确恢复NDK1与原位置，未出现播放错误。此结果不与上一轮另一文件的14/19/22直接比较。
+
+电视只读配置实际声明Amlogic HEVC/AVC解码器，1080P性能配置记录HEVC148fps／AVC149fps；它们是厂商配置，不是本次实际吞吐量。源30fps状态也不是硬件能力上限。两种后端均未取得可靠解码器名称，不据此猜测选择了软件解码器。
+
+额外发现只读Amlogic驱动计数。对照公开[video.c](https://github.com/khadas/linux/blob/1bd6972cd0093725c0b1dc87f6546648bbb22452/drivers/amlogic/amports/video.c)，`frame_rate`读取会重置计算窗口，`frame_count`还包含重复／多帧处理，不能把VF.fps当作物理屏幕独立帧率。`new_frame_count`与`video_drop_vf_cnt`仍需匹配本机固件语义；当前原始样本不构成物理FPS验收。未改写任何驱动参数。
+
+私有证据：`codec-backend-192.6Z4lsw/probe-complete.json`、`owner-guard.json`、`default-runtime.json`、解码器XML及硬件原始计数。后端对照未修复掉帧；后续应研究输出时序并保留独立指标，不用关闭计数或改变统计口径冒充改善。整体仍86%。
