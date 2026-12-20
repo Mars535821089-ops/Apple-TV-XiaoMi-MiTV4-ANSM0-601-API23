@@ -209,3 +209,13 @@ Official MPV0.2.191/code141/source f2d6c7213ea46ff5672bb79e72439363de4a8585 veri
 TV was reconnected at192.168.50.182 and installed in place. Exact signed APK bytes, UID10037, first-install identity, version141 and running CoreVersion were verified. Runtime confirmed native MediaCodec/NDK output, 1080P, actual2x, AudioTrack and notice-only official191 status. CarPlay remains shelved; Aerial/other apps out of scope. No network change, screenshot, recording or ADB permission change.
 
 Version lock and owned upgrade/acceptance documentation synced to the public branch in commit3ba70116c5aeb0d4f769756d5156a3b65d4ebc09; remote SHA matched. This does not count television installation as complete.
+
+# 2026-12-20 Hongguo playback empty-response repair
+
+Reproduced `VIDEO_MODEL_EMPTY` on MiTV4-ANSM0 at `/api/v1/play/info`: HTTP200 with 0 response bytes. The TV library record identified “布衣枭雄第四季” episode205, VID7694735775002266648. Current official signed profile on Mac resolved that same VID to complete 1080p media with full HEVC/AAC decode. TV logs showed repeated empty responses from the playback-model routes; profile revision2 and its official SHA256 matched the published signed profile, so there was no local profile drift.
+
+Added one refresh/retry through the existing anonymous playback identity cache only when the signed profile returns VIDEO_MODEL_EMPTY. Existing cache provides concurrent registration sharing and its 10-minute refresh limit. Business errors, other parser failures and cancellation do not trigger it. Regression `TestNativeProfileRefreshesIdentityAfterEmptyModel` passed, along with the full `go test ./core/cmd/hongguotv ./core/internal/playbackprofile` suite.
+
+Built official0.2.191 source plus owned UI and retry patch as dev2 source commit04bab52926fca42361e40cde7d49c0e0bcad886b. Official stable check at build/sign time remained v0.2.191/code141; official MPV APK SHA256fff77082997f69ede624429869bf8b4f4c9c45e22f32522be556a6dc229090ff. Signed dev2 candidate and TV-pulled installed bytes match SHA256 3bc4bd6168a1201f359c50bf1bbf41419f93556946eab965c9b151f600ccb5f0. UID10037, data directory and first-install timestamp2026-11-27 07:28:55 persisted; the prior dev1 APK remains as an external rollback artifact.
+
+After a fresh core process, the TV returned HTTP200 for the same VID at the original1080P preference, with1920×1080 bytevc1 metadata. The TV core prepared 8,913,357 bytes, completed download/decryption, and served byte-range HTTP206. The media stream fully decoded as HEVC video plus AAC audio on the validation host. The app's visible TV player has not yet been observed rendering this episode; this remains a separate pending acceptance item. No TV Wi-Fi, DNS, firmware or ADB configuration was changed.

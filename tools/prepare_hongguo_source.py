@@ -8,7 +8,53 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-PATHS = ["core/cmd/hongguotv/ui/index.html", "core/cmd/hongguotv/ui/mars-smooth-motion.js"]
+PATHS = [
+    "core/cmd/hongguotv/ui/index.html",
+    "core/cmd/hongguotv/ui/mars-smooth-motion.js",
+    "core/cmd/hongguotv/playback_profile.go",
+    "core/cmd/hongguotv/profile_identity_retry_test.go",
+]
+
+
+def apply_profile_identity_retry(source):
+    target = source / "core/cmd/hongguotv/playback_profile.go"
+    text = target.read_text()
+    marker = "func (r *nativeProfileRuntime) resolveOnce("
+    if marker in text:
+        if "refreshAfterEmpty(ctx, d)" not in text or 'upstream.Code != "VIDEO_MODEL_EMPTY"' not in text:
+            raise SystemExit("Existing native profile identity retry differs")
+    else:
+        signature = "func (r *nativeProfileRuntime) Resolve(ctx context.Context, in resolverwire.Request) ([]resolverwire.Option, error) {\n"
+        if text.count(signature) != 1:
+            raise SystemExit("Unexpected native playback profile resolver")
+        wrapper = '''func (r *nativeProfileRuntime) Resolve(ctx context.Context, in resolverwire.Request) ([]resolverwire.Option, error) {
+\td, identityErr := r.identity.get(ctx)
+\tout, err := r.resolveOnce(ctx, in)
+\tif err == nil || ctx.Err() != nil {
+\t\treturn out, err
+\t}
+\tvar upstream *jsresolver.Error
+\tif identityErr != nil || !errors.As(err, &upstream) || upstream.Code != "VIDEO_MODEL_EMPTY" {
+\t\treturn nil, err
+\t}
+\tif _, refreshErr := r.identity.refreshAfterEmpty(ctx, d); refreshErr != nil {
+\t\tif ctx.Err() != nil {
+\t\t\treturn nil, ctx.Err()
+\t\t}
+\t\treturn nil, err
+\t}
+\treturn r.resolveOnce(ctx, in)
+}
+
+'''
+        text = text.replace(signature, wrapper + signature.replace("Resolve", "resolveOnce", 1), 1)
+        target.write_text(text)
+    test_source = ROOT / "patches/hongguo/profile_identity_retry_test.go"
+    test_target = source / "core/cmd/hongguotv/profile_identity_retry_test.go"
+    if test_target.exists() and test_target.read_bytes() != test_source.read_bytes():
+        raise SystemExit("Existing playback identity regression test differs")
+    if not test_target.exists():
+        shutil.copyfile(test_source, test_target)
 
 
 def main():
@@ -41,11 +87,12 @@ def main():
         index.write_text(html.replace(anchor, anchor + "\n" + script))
     if not target.exists() or target.read_bytes() != own.read_bytes():
         shutil.copyfile(own, target)
+    apply_profile_identity_retry(source)
     if git("status", "--porcelain"):
         subprocess.run(["git", "add", *PATHS], cwd=source, check=True)
-        subprocess.run(["git", "commit", "-m", "feat: integrate owned default-off developer smoothing UI"], cwd=source, check=True)
+        subprocess.run(["git", "commit", "-m", "fix: retry playback after anonymous identity refresh"], cwd=source, check=True)
     receipt = {"upstream_base": args.base_commit, "source_commit": git("rev-parse", "HEAD"), "version": args.version,
-               "ui_sha256": hashlib.sha256(own.read_bytes()).hexdigest()}
+               "ui_sha256": hashlib.sha256(own.read_bytes()).hexdigest(), "profile_identity_retry": True}
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt))

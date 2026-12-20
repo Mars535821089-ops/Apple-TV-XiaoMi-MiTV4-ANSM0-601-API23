@@ -84,3 +84,11 @@ Scope remains developer Hongguo only.
 - [complete] Finish live playback and official notice acceptance on the TV; native output, preferences and fresh official191 notice status verified.
 
 Weights: migration60%, install/acceptance/source40%, with source synchronization assigned10% of the total. Upgrade verified at100%; television installation and live acceptance are complete. Aerial and other apps remain outside this request.
+
+## 2026-12-20 播放空响应修复
+
+- [complete] 从电视记录定位《布衣枭雄第四季》第205集，并确认当前官方配置在Mac可解析该集媒体。
+- [complete] 当前签名播放配置在HTTP200空模型后刷新匿名身份并重试一次；增加对应回归，完整Go Core/播放配置测试通过。
+- [complete] 构建签名dev2并覆盖安装；安装APK字节、原UID、首次安装时间和数据目录核对一致。
+- [complete] 同一集通过电视1080P播放信息接口，完整媒体下载/解密、Range读取及HEVC/AAC解码通过。
+- [pending] 在电视播放器内确认该集实际呈现画面和声音；HTTP媒体链路不能替代此项实屏验收。
