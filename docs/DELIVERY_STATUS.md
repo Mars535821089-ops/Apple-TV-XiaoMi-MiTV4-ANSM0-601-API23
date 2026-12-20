@@ -1,6 +1,14 @@
-# Delivery status - 2026-12-19
+# Delivery status - 2026-12-20
 
-## Current Hongguo maintenance - 2026-12-19
+## Current Hongguo maintenance - 2026-12-20
+
+Installed developer Hongguo is **0.2.192-mars-dev5/code142**, based on official source bc22d7ae17ac28062966f6055df5a66c422fd49b and adapted source da383dc442079de1c339e877f7fb723838c27bf1. Signed and TV-pulled APK SHA256 both match **7164cdcbd8fba105ee575b9077599b3069e51d37b9279b79a96d241b6f9135de**. Original developer UID and first-install record were preserved; the runtime core version matches.
+
+The installed build retains native hardware output, 1080P preference, actual 2x speed and default-OFF smoothing. It keeps the same-drama artwork through source reset, retains pending full prefetch for automatic continuation, and allows one pending automatic empty-source retry with existing generation/account/cancellation guards. Source and policy regressions passed; actual episode 12 playback and natural continuation to episodes 13–15 were observed. A naturally occurring empty response followed by automatic same-episode recovery has **not yet been observed on dev5**. Full long-session and multi-source acceptance remains open. Details: [development and acceptance evidence](HONGGUO_DEVELOPMENT.md).
+
+Aerial, other applications, network settings and the shelved CarPlay work are unchanged in this maintenance.
+
+## Historical Hongguo maintenance - 2026-12-19
 
 Official0.2.191/code141/API23 candidate was adapted from source f2d6c7213ea46ff5672bb79e72439363de4a8585 with owned UI source7b376847b474a1fd67c820b53ac70b5d9c62c56b. Signed candidate SHA256 **16191bf26af7852543d9efb118f77799e60e520a57118b48a9635a7cb189a389**. Source, Go tests, owned Python58/UI24/Java84+7314+266, release metadata and exact API23 probes passed.
 
