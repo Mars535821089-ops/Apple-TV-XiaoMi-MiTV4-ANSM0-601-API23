@@ -10,6 +10,7 @@ from patch_hongguo_episode_handoff import patch as patch_episode_handoff
 from patch_hongguo_episode_artwork import patch as patch_episode_artwork
 from patch_hongguo_source_recovery import patch as patch_source_recovery
 from patch_hongguo_quality_dimensions import patch as patch_quality_dimensions
+from patch_hongguo_media_dimensions import patch as patch_media_dimensions
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = [
@@ -22,6 +23,9 @@ PATHS = [
     "core/cmd/hongguotv/profile_identity_retry_test.go",
     "core/cmd/hongguotv/minireel.go",
     "core/cmd/hongguotv/quality_dimensions_test.go",
+    "core/cmd/hongguotv/minireel_source_sequence.go",
+    "core/cmd/hongguotv/mars_media_dimensions.go",
+    "core/cmd/hongguotv/media_dimensions_test.go",
 ]
 
 
@@ -108,6 +112,10 @@ def main():
     media = source / 'core/cmd/hongguotv/minireel.go'
     media.write_text(patch_quality_dimensions(media.read_text()))
     shutil.copyfile(ROOT / 'patches/hongguo/quality_dimensions_test.go', source / 'core/cmd/hongguotv/quality_dimensions_test.go')
+    sequence = source / 'core/cmd/hongguotv/minireel_source_sequence.go'
+    sequence.write_text(patch_media_dimensions(sequence.read_text()))
+    shutil.copyfile(ROOT / 'src/hongguo/go/media_dimensions.go', source / 'core/cmd/hongguotv/mars_media_dimensions.go')
+    shutil.copyfile(ROOT / 'patches/hongguo/media_dimensions_test.go', source / 'core/cmd/hongguotv/media_dimensions_test.go')
     if git("status", "--porcelain"):
         subprocess.run(["git", "add", *PATHS], cwd=source, check=True)
         subprocess.run(["git", "commit", "-m", "fix: tighten consecutive episode playback"], cwd=source, check=True)
@@ -115,7 +123,7 @@ def main():
                "ui_sha256": hashlib.sha256(own.read_bytes()).hexdigest(), "profile_identity_retry": True,
                "automatic_full_prefetch_handoff_ms": 6500, "android_mpv_episode_artwork": True,
                "android_mpv_automatic_empty_source_retry": 1,
-               "independent_quality_and_dimensions": True}
+               "independent_quality_and_dimensions": True, "prepared_container_dimensions": True}
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt))

@@ -241,3 +241,4 @@ Signed 0.2.192-mars-dev3 is installed on MiTV4-ANSM0/API23/ARMv7. Candidate/inst
 - 针对性Go核心回归最终退出0（green.log），尺寸与原选源测试通过；现场稳定版仍为0.2.192，已发起完整核心套件，结果保存full-core.log。电视仍运行dev5，dev6未构建／安装。
 - 完整Go核心套件后续通过：hongguotv包212.524s、playbackprofile包0.621s，退出0。自有修复已同步629d9b607b24944c0a58bd0027decdc7e1636606，远端SHA匹配。dev6安装候选在quality-dimensions-192.uyMppj构建中（工具句柄26455），尚未安装；后续先核验该构建终态，不重复启动。
 - dev6构建／签名／覆盖安装均已完成，拉回字节SHA256=26f029df5b2abc08dd3d93c5c274de928a24ee923c8acaef2c4e730dd1093285；UID和首次安装时间保留，Go状态接口确认f65100d核心已运行。但同集1080P请求仍报告1280×1080，实机尺寸问题未修复。公共解析器的已知字段覆盖缺陷有红绿回归，仍需补查这条活动请求的原始字段／估值／缓存；不能盲目继续改其他解析分支。总体仍82%。
+- dev7候选2e5f783448f670e3bbbca769f86a1d17c2f4feb4已改为在准备成功后的公共步骤只读容器尺寸。真实电视头部hvc1=1280×720，已验证作者修复规则启用并优先于普通配置。四来源／缓存组合旧版回归全红，新版针对性Go回归（含真实头部和损坏头部）通过，工具64项通过。完整核心测试句柄5444、独立构建句柄35212仍在进行；证据目录container-dimensions-192.MAL3oU，分别看full-core.log和build.log。不要重启已在途任务；电视仍dev6，未部署dev7。
