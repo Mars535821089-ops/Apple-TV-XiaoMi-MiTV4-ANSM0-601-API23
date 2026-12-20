@@ -6,6 +6,8 @@ Installed developer Hongguo is **0.2.192-mars-dev5/code142**, based on official 
 
 The installed build retains native hardware output, 1080P preference, actual 2x speed and default-OFF smoothing. It keeps the same-drama artwork through source reset, retains pending full prefetch for automatic continuation, and allows one pending automatic empty-source retry with existing generation/account/cancellation guards. Source and policy regressions passed; actual episode 12 playback and natural continuation to episodes 13–15 were observed. A naturally occurring empty response followed by automatic same-episode recovery has **not yet been observed on dev5**. Full long-session and multi-source acceptance remains open. Details: [development and acceptance evidence](HONGGUO_DEVELOPMENT.md).
 
+Subsequent controlled tests on the installed TV verified one empty-response recovery to the same next episode using a real successful server response, and two consecutive empty responses stopping after one retry with no third request over 34 seconds. After removing injection, explicit same-episode retry resumed real playback. These are controlled client-fault tests; natural upstream-failure recovery and broad long-session acceptance remain separate.
+
 Aerial, other applications, network settings and the shelved CarPlay work are unchanged in this maintenance.
 
 ## Historical Hongguo maintenance - 2026-12-19
