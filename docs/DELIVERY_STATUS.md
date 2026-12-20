@@ -64,3 +64,7 @@ Repository: https://github.com/Mars535821089-ops/Apple-TV-XiaoMi-MiTV4-ANSM0-601
 Branch: codex/tv-carplay-adaptation
 
 Conclusion: desktop setup, Hongguo installation and user-confirmed ADB reboot acceptance are complete. Hongguo playback and full remote acceptance, plus AirPlay/mirroring acceptance, remain unverified. CarPlay is shelved.
+
+## dev10 output-drop diagnosis
+
+A controlled same-file1920×1080 HEVC/30fps2x compositor experiment measured14/19/22 software VO-drop increments with the full overlay visible/hidden/visible. It did not support hiding the overlay as a performance repair. Full UI, prior programme, cohort completion, preferences and native playback were restored. The installed app is unchanged. Source contracts and limitations are recorded in [performance evidence](HONGGUO_PERFORMANCE.md); physical smoothness and remaining native-pacing work stay open. Overall remains86%.
