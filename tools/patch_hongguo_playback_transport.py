@@ -15,6 +15,62 @@ BRIDGE = "Lrocks/aston/hongguotv/MpvPlayerBridge;"
 SESSION = "Lrocks/aston/hongguotv/MpvPlayerBridge$Session;"
 PLAYER = "Lrocks/aston/hongguotv/MPVLib;"
 
+PACING_PROPERTIES = (
+    ('mpv-version', 'pacing_mpv_version'),
+    ('options/framedrop', 'pacing_framedrop'),
+    ('options/video-sync', 'pacing_video_sync'),
+    ('display-sync-active', 'pacing_display_sync'),
+    ('estimated-vf-fps', 'pacing_estimated_vf_fps'),
+    ('estimated-display-fps', 'pacing_estimated_display_fps'),
+    ('video-speed-correction', 'pacing_video_speed_correction'),
+    ('audio-speed-correction', 'pacing_audio_speed_correction'),
+)
+
+PACING_METHODS = r'''
+.method public requestPacingDiagnostics(Ljava/lang/String;)V
+    .locals 0
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iput-object p1, p0, Lrocks/aston/hongguotv/MpvPlayerBridge;->marsPacingRequest:Ljava/lang/String;
+    return-void
+.end method
+
+.method public pacingDiagnostics()Ljava/lang/String;
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lrocks/aston/hongguotv/MpvPlayerBridge;->marsPacingDiagnostic:Ljava/lang/String;
+    return-object v0
+.end method
+'''
+
+
+def pacing_metrics():
+    # Consume one request on the existing UI-thread diagnostics update. No new
+    # timer, property writes, graphics readback or per-frame work is introduced.
+    text = f'''
+    iget-object v3, p0, {BRIDGE}->marsPacingRequest:Ljava/lang/String;
+    if-eqz v3, :mars_no_pacing_metrics
+    const/4 v4, 0x0
+    iput-object v4, p0, {BRIDGE}->marsPacingRequest:Ljava/lang/String;
+    iget-object v4, p1, {SESSION}->diagnosticId:Ljava/lang/String;
+    invoke-virtual {{v4, v3}}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
+    if-eqz v3, :mars_no_pacing_metrics
+'''
+    for prop, key in PACING_PROPERTIES:
+        text += f'''    const-string v3, "{prop}"
+    invoke-virtual {{v2, v3}}, {PLAYER}->getPropertyString(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v3
+    const-string v4, "{key}"
+    invoke-virtual {{v1, v4, v3}}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+'''
+    return text + f'''    invoke-virtual {{v1}}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    move-result-object v3
+    iput-object v3, p0, {BRIDGE}->marsPacingDiagnostic:Ljava/lang/String;
+    :mars_no_pacing_metrics
+'''
+
 METHODS = r'''
 .method private marsNativeDesired(Lrocks/aston/hongguotv/MpvPlayerBridge$Session;)Z
     .locals 7
@@ -349,7 +405,10 @@ def patch_bridge(source):
         raise ValueError("Use the clean developer baseline, not a diagnostic prototype")
     if "smoothMotionEnabled()Z" not in source:
         raise ValueError("Default-OFF smoothing bridge required")
-    source = source[:source.index(".method ")] + ".field private marsDiagnosticStartMs:J\n\n" + source[source.index(".method "):]
+    fields = (".field private marsDiagnosticStartMs:J\n"
+              ".field private volatile marsPacingRequest:Ljava/lang/String;\n"
+              ".field private volatile marsPacingDiagnostic:Ljava/lang/String;\n\n")
+    source = source[:source.index(".method ")] + fields + source[source.index(".method "):]
     count = [0]
 
     def load_hook(m):
@@ -392,10 +451,11 @@ def patch_bridge(source):
         m = once(m, "    .locals 12", "    .locals 12\n    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J\n    move-result-wide v10\n    iput-wide v10, p0, " + BRIDGE + "->marsDiagnosticStartMs:J")
         # p1 is still a Session here. The original error branch later reuses it as an int.
         anchor = "    :cond_14\n    iget-object p2, p1, " + SESSION + "->errorKind:Ljava/lang/String;"
-        return once(m, anchor, "    :cond_14\n" + TIMING + "    iget-object p2, p1, " + SESSION + "->errorKind:Ljava/lang/String;")
+        timing = once(TIMING, '    :mars_no_native_metrics\n', pacing_metrics() + '    :mars_no_native_metrics\n')
+        return once(m, anchor, "    :cond_14\n" + timing + "    iget-object p2, p1, " + SESSION + "->errorKind:Ljava/lang/String;")
 
     source = method_replace(source, "private updateDiagnostic(" + SESSION + "Lorg/json/JSONObject;)V", timing_hook)
-    return patch_geometry(source) + "\n" + METHODS
+    return patch_geometry(source) + "\n" + METHODS + PACING_METHODS
 
 
 def patch_output_state(source):

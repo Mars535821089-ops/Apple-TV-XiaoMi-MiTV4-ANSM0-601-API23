@@ -11,6 +11,7 @@ from patch_hongguo_episode_artwork import patch as patch_episode_artwork
 from patch_hongguo_source_recovery import patch as patch_source_recovery
 from patch_hongguo_quality_dimensions import patch as patch_quality_dimensions
 from patch_hongguo_media_dimensions import patch as patch_media_dimensions
+from patch_hongguo_repair_diagnostics import patch as patch_repair_diagnostics
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = [
@@ -26,6 +27,8 @@ PATHS = [
     "core/cmd/hongguotv/minireel_source_sequence.go",
     "core/cmd/hongguotv/mars_media_dimensions.go",
     "core/cmd/hongguotv/media_dimensions_test.go",
+    "core/cmd/hongguotv/playback_repair.go",
+    "core/cmd/hongguotv/repair_diagnostics_test.go",
 ]
 
 
@@ -116,6 +119,9 @@ def main():
     sequence.write_text(patch_media_dimensions(sequence.read_text()))
     shutil.copyfile(ROOT / 'src/hongguo/go/media_dimensions.go', source / 'core/cmd/hongguotv/mars_media_dimensions.go')
     shutil.copyfile(ROOT / 'patches/hongguo/media_dimensions_test.go', source / 'core/cmd/hongguotv/media_dimensions_test.go')
+    repair = source / 'core/cmd/hongguotv/playback_repair.go'
+    repair.write_text(patch_repair_diagnostics(repair.read_text()))
+    shutil.copyfile(ROOT / 'patches/hongguo/repair_diagnostics_test.go', source / 'core/cmd/hongguotv/repair_diagnostics_test.go')
     if git("status", "--porcelain"):
         subprocess.run(["git", "add", *PATHS], cwd=source, check=True)
         subprocess.run(["git", "commit", "-m", "fix: tighten consecutive episode playback"], cwd=source, check=True)
