@@ -10,6 +10,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from hongguo_surface_geometry import patch_geometry
+from hongguo_codec_probe import patch as patch_codec_probe
 
 BRIDGE = "Lrocks/aston/hongguotv/MpvPlayerBridge;"
 SESSION = "Lrocks/aston/hongguotv/MpvPlayerBridge$Session;"
@@ -455,7 +456,7 @@ def patch_bridge(source):
         return once(m, anchor, "    :cond_14\n" + timing + "    iget-object p2, p1, " + SESSION + "->errorKind:Ljava/lang/String;")
 
     source = method_replace(source, "private updateDiagnostic(" + SESSION + "Lorg/json/JSONObject;)V", timing_hook)
-    return patch_geometry(source) + "\n" + METHODS + PACING_METHODS
+    return patch_codec_probe(patch_geometry(source) + "\n" + METHODS + PACING_METHODS)
 
 
 def patch_output_state(source):
